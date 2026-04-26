@@ -2,7 +2,7 @@ import asyncio
 from datetime import datetime, timedelta
 from contextlib import asynccontextmanager
 import aiohttp
-
+import random
 
 async def heartBeat(url="http://localhost:8000/heartbeat", workerId:str="worker1", taskId:str="123"):
     while True:
@@ -22,7 +22,7 @@ async def heartBeat(url="http://localhost:8000/heartbeat", workerId:str="worker1
 async def work(workerId:str="worker1", taskId:str="123"):
     print("working...")
     heartbeatTask= asyncio.create_task(heartBeat(workerId=workerId, taskId=taskId))
-    await asyncio.sleep(10)
+    await asyncio.sleep(1)
     heartbeatTask.cancel()
     print("done working")
     #ack the broker with async io at localhost:8000/ack
@@ -40,8 +40,8 @@ async def work(workerId:str="worker1", taskId:str="123"):
 
 
 
-async def main():
-    worker_id = "worker1"
+async def main(worker_id=f"worker-{random.randint(1000, 9999)}"):
+    # worker_id = f"worker-{random.randint(1000, 9999)}"
     
     while True:
         try:
@@ -61,5 +61,10 @@ async def main():
             await asyncio.sleep(5)
 
 
+def startWorking(processId):
+    asyncio.run(main())
 if __name__ == "__main__":
-    asyncio.run(main()) 
+    # asyncio.run(main()) 
+    import uuid
+    startWorking(uuid.uuid4().hex[:4])
+    
